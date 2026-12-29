@@ -10,7 +10,7 @@ services:
       managed-by: compose
       lifecycle: persistent
       mode: postgres
-    image: postgres:18.1-alpine
+    image: postgres:alpine
     hostname: apidb.webapisuite.projecteric.io
     environment:
       POSTGRES_USER: db_manager
@@ -27,11 +27,11 @@ services:
       - public
     restart: always
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U db_manager -d postgres"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -p 5432 -U db_manager -d postgres"]
       interval: 5s
       timeout: 3s
-      retries: 5
-      start_period: 5s
+      retries: 20
+      start_period: 10s
 
   api:
     image: webapi-suite/api:latest
@@ -47,20 +47,6 @@ services:
 secrets:
   db-manager-password:
     file: ../local/data/postgres/db-manager-password.txt
-    labels:
-      app: webapi-suite
-      role: secret
-      purpose: postgres-superuser-password
-      managed-by: compose
-      lifecycle: persistent
-      mode: postgres
 
   svc-api-password:
     file: ../local/data/postgres/svc-api-password.txt
-    labels:
-      app: api
-      role: secret
-      purpose: database-runtime-password
-      managed-by: compose
-      lifecycle: persistent
-      mode: postgres

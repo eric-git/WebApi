@@ -15,7 +15,7 @@ EOF
 
 # Base packages
 RUN --mount=type=cache,target=/var/cache/apt \
-  --mount=type=cache,target=/var/lib/apt \
+  --mount=type=cache,target=/var/lib/apt/lists \
   apt-get update && \
   apt-get install -y \
   wget curl gnupg lsb-release ca-certificates && \
@@ -25,30 +25,29 @@ RUN --mount=type=cache,target=/var/cache/apt \
 # VS Code
 # ------------------------------------------------------------
 RUN --mount=type=cache,target=/var/cache/apt \
-  --mount=type=cache,target=/var/lib/apt \
+  --mount=type=cache,target=/var/lib/apt/lists \
   set -eux; \
-  \
-  wget -qO- https://packages.microsoft.com/keys/microsoft.asc \
-  | gpg --dearmor > /usr/share/keyrings/ms.gpg; \
-  echo "deb [arch=amd64 signed-by=/usr/share/keyrings/ms.gpg] https://packages.microsoft.com/repos/code stable main" \
+  wget -qO /tmp/microsoft.asc \
+  https://packages.microsoft.com/keys/microsoft.asc; \
+  gpg --batch --yes --dearmor \
+  -o /usr/share/keyrings/vscode.gpg \
+  /tmp/microsoft.asc; \
+  echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/vscode.gpg] https://packages.microsoft.com/repos/code stable main" \
   > /etc/apt/sources.list.d/vscode.list; \
-  \
   apt-get update; \
-  apt-get install -y code; \
-  rm -rf /var/lib/apt/lists/*; \
-  \
-  printf '#!/bin/bash\n/usr/share/code/code --no-sandbox "$@"\n' \
-  > /usr/local/bin/code; \
-  chmod +x /usr/local/bin/code; \
-  ln -sf /usr/local/bin/code /usr/share/code/bin/code; \
-  sed -i 's|Exec=/usr/share/code/code|Exec=/usr/local/bin/code|' \
-  /usr/share/applications/code.desktop
+  apt-get install -y --no-install-recommends code; \
+  rm -f /tmp/microsoft.asc; \
+  printf '#!/bin/sh\nexec /usr/share/code/code --no-sandbox "$@"\n' \
+  > /usr/local/bin/code-root; \
+  chmod +x /usr/local/bin/code-root; \
+  sed -i '0,/^Exec=/s|^Exec=.*|Exec=/usr/local/bin/code-root %F|' \
+  /usr/share/applications/com.microsoft.VSCode.desktop
 
 # ------------------------------------------------------------
 # pgAdmin
 # ------------------------------------------------------------
 RUN --mount=type=cache,target=/var/cache/apt \
-  --mount=type=cache,target=/var/lib/apt \
+  --mount=type=cache,target=/var/lib/apt/lists \
   codename=$(awk -F= '/VERSION_CODENAME/{print $2}' /etc/os-release) && \
   curl -fsSL https://www.pgadmin.org/static/packages_pgadmin_org.pub \
   | gpg --dearmor -o /usr/share/keyrings/pgadmin.gpg && \
@@ -67,7 +66,7 @@ RUN --mount=type=cache,target=/var/cache/apt \
 # .NET SDK
 # ------------------------------------------------------------
 RUN --mount=type=cache,target=/var/cache/apt \
-  --mount=type=cache,target=/var/lib/apt \
+  --mount=type=cache,target=/var/lib/apt/lists \
   set -eux; \
   ver=$(awk -F= '/VERSION_ID/{print $2}' /etc/os-release | tr -d '"'); \
   wget -q https://packages.microsoft.com/config/debian/$ver/packages-microsoft-prod.deb -O /tmp/ms.deb; \
@@ -81,7 +80,7 @@ RUN --mount=type=cache,target=/var/cache/apt \
 # NodeJS
 # ------------------------------------------------------------
 RUN --mount=type=cache,target=/var/cache/apt \
-  --mount=type=cache,target=/var/lib/apt \
+  --mount=type=cache,target=/var/lib/apt/lists \
   set -eux; \
   curl -fsSL https://deb.nodesource.com/setup_lts.x | bash -; \
   apt-get update; \
