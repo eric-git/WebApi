@@ -46,19 +46,7 @@ services:
 
 secrets:
   api-hosting-cert:
-    labels:
-      app: api
-      role: certs
-      purpose: trust-material
-      managed-by: compose
-      lifecycle: persistent
     file: ../local/hosting/api-cert.crt
 
   api-hosting-key:
-    labels:
-      app: api
-      role: keys
-      purpose: private-material
-      managed-by: compose
-      lifecycle: persistent
     file: ../local/hosting/api-key.pem

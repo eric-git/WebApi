@@ -44,10 +44,4 @@ services:
 
 secrets:
   client-private-signing-key:
-    labels:
-      app: issuer
-      role: keys
-      purpose: private-material
-      managed-by: compose
-      lifecycle: persistent
     file: ../local/signing/client-private.pem

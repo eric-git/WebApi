@@ -2,12 +2,6 @@ name: webapi-suite
 
 secrets:
   ca-bundle:
-    labels:
-      app: webapi-suite
-      role: certs
-      purpose: trust-material
-      managed-by: compose
-      lifecycle: persistent
     file: ../local/hosting/ca-bundle.crt
 
 networks:

@@ -1,12 +1,10 @@
 <Project>
-
   <!-- Discover asset files -->
   <ItemGroup Condition="Exists('$(SecretStoreRoot)')">
     <AssetFiles Include="$(SecretStoreRoot)/**/*">
       <Link>secrets\%(RecursiveDir)%(Filename)%(Extension)</Link>
     </AssetFiles>
   </ItemGroup>
-
   <ItemGroup Condition="Exists('$(DataStoreRoot)')">
     <AssetFiles Include="$(DataStoreRoot)/**/*">
       <Link>data\%(RecursiveDir)%(Filename)%(Extension)</Link>
@@ -49,5 +47,4 @@
   <Target Name="CleanBinObj" AfterTargets="Clean">
     <RemoveDir Directories="$(ProjectDir)bin" />
   </Target>
-
 </Project>

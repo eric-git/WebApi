@@ -47,37 +47,13 @@ services:
 
 secrets:
   issuer-hosting-cert:
-    labels:
-      app: issuer
-      role: certs
-      purpose: trust-material
-      managed-by: compose
-      lifecycle: persistent
     file: ../local/hosting/issuer-cert.crt
 
   issuer-hosting-key:
-    labels:
-      app: issuer
-      role: keys
-      purpose: private-material
-      managed-by: compose
-      lifecycle: persistent
     file: ../local/hosting/issuer-key.pem
 
   issuer-public-signing-key:
-    labels:
-      app: issuer
-      role: keys
-      purpose: private-material
-      managed-by: compose
-      lifecycle: persistent
     file: ../local/signing/issuer-public.pem
 
   issuer-private-signing-key:
-    labels:
-      app: issuer
-      role: keys
-      purpose: private-material
-      managed-by: compose
-      lifecycle: persistent
     file: ../local/signing/issuer-private.pem
